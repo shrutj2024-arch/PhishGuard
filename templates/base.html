@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PhishGuard{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .profile-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            padding: 9px 16px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            background: rgba(239,68,68,0.12);
+            color: #f87171;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .security-indicator {
+                display: none;
+            }
+
+            .logout-btn {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">P</div>
+
+            <div class="brand-info">
+                <h2>PhishGuard</h2>
+                <span>AI SECURITY CENTER</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <p class="sidebar-label">MAIN MENU</p>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <p class="sidebar-label">SECURITY SCANNERS</p>
+
+            <a href="{{ url_for('scanner', scan_type='sms') }}"
+               class="nav-link {% if request.view_args and request.view_args.get('scan_type') == 'sms' %}active{% endif %}">
+                <span class="nav-icon">▤</span>
+                <span>SMS Scanner</span>
+            </a>
+
+            <a href="{{ url_for('scanner', scan_type='email') }}"
+               class="nav-link {% if request.view_args and request.view_args.get('scan_type') == 'email' %}active{% endif %}">
+                <span class="nav-icon">✉</span>
+                <span>Email Scanner</span>
+            </a>
+
+            <a href="{{ url_for('scanner', scan_type='url') }}"
+               class="nav-link {% if request.view_args and request.view_args.get('scan_type') == 'url' %}active{% endif %}">
+                <span class="nav-icon">◎</span>
+                <span>URL Scanner</span>
+            </a>
+
+            <p class="sidebar-label">MANAGEMENT</p>
+
+            <a href="{{ url_for('history') }}"
+               class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+                <span class="nav-icon">◷</span>
+                <span>Scan History</span>
+            </a>
+
+            <a href="{{ url_for('analytics') }}"
+               class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}">
+                <span class="nav-icon">▥</span>
+                <span>Analytics</span>
+            </a>
+
+            <a href="{{ url_for('about') }}"
+               class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">
+                <span class="nav-icon">ⓘ</span>
+                <span>About Project</span>
+            </a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Online</strong>
+                    <small>PhishGuard is active</small>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                Powered by Python & Machine Learning
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button class="menu-toggle"
+                        id="menuToggle"
+                        type="button"
+                        aria-label="Toggle navigation">
+                    ☰
+                </button>
+
+                <div>
+                    <span class="breadcrumb">PHISHGUARD</span>
+                    <h3>{% block page_heading %}Security Center{% endblock %}</h3>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="security-indicator">
+                    <span class="status-dot"></span>
+                    All Systems Operational
+                </div>
+
+                <div class="profile-avatar"
+                     title="{{ session.get('user_name', 'User') }}">
+                    {{ session.get('user_name', 'U')[:1]|upper }}
+                </div>
+
+                
+                <form action="{{ url_for('logout') }}"
+                     method="POST"
+                    class="logout-form">
+
+                <input type="hidden"
+                    name="csrf_token"
+                    value="{{ session.get('_csrf_token', '') }}">
+
+                 <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+                </form>
+
+
+            </div>
+
+        </header>
+
+        <main class="page-content">
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+        <footer class="main-footer">
+            <span>© 2026 PhishGuard. AI-Based Security Scanner.</span>
+            <span>Built with Python, Flask & Machine Learning</span>
+        </footer>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

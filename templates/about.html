@@ -1,0 +1,148 @@
+
+{% extends "base.html" %}
+
+{% block title %}About | PhishGuard{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>About PhishGuard</h2>
+        <p>AI-powered security analysis for messages, emails and URLs.</p>
+    </div>
+
+    <span class="badge badge-safe">Project Information</span>
+</div>
+
+<!-- Project Introduction -->
+<div class="card about-hero">
+    <div class="about-logo">🛡️</div>
+
+    <h2>PhishGuard</h2>
+
+    <h3>AI-Based Spam, Phishing and URL Detection System</h3>
+
+    <p>
+        PhishGuard is a machine learning-based security application
+        designed to analyze SMS messages, email content and website URLs.
+        It helps identify potentially suspicious content using trained
+        machine learning models.
+    </p>
+</div>
+
+<!-- Main Features -->
+<div class="section-heading">
+    <h3>Our Features</h3>
+    <p>Three scanning modules in one application.</p>
+</div>
+
+<div class="quick-scan-grid">
+
+    <div class="card quick-scan-card">
+        <span class="quick-icon">📱</span>
+        <h3>SMS Spam Detection</h3>
+        <p>
+            Analyzes text messages and classifies them as spam
+            or not spam.
+        </p>
+    </div>
+
+    <div class="card quick-scan-card">
+        <span class="quick-icon">✉️</span>
+        <h3>Email Phishing Detection</h3>
+        <p>
+            Examines email content to identify potentially
+            phishing or legitimate messages.
+        </p>
+    </div>
+
+    <div class="card quick-scan-card">
+        <span class="quick-icon">🌐</span>
+        <h3>URL Detection</h3>
+        <p>
+            Analyzes URL characteristics to identify suspicious
+            website addresses.
+        </p>
+    </div>
+
+</div>
+
+<!-- Technology Stack -->
+<div class="section-heading">
+    <h3>Technology Stack</h3>
+    <p>Technologies used to develop this project.</p>
+</div>
+
+<div class="card technology-card">
+
+    <div class="technology-item">
+        <strong>Python</strong>
+        <span>Backend Programming</span>
+    </div>
+
+    <div class="technology-item">
+        <strong>Flask</strong>
+        <span>Web Framework</span>
+    </div>
+
+    <div class="technology-item">
+        <strong>Machine Learning</strong>
+        <span>Spam and Phishing Classification</span>
+    </div>
+
+    <div class="technology-item">
+        <strong>SQLite</strong>
+        <span>Scan History Database</span>
+    </div>
+
+    <div class="technology-item">
+        <strong>HTML, CSS and JavaScript</strong>
+        <span>Frontend Development</span>
+    </div>
+
+</div>
+
+<!-- Project Information -->
+<div class="section-heading">
+    <h3>Project Details</h3>
+</div>
+
+<div class="card project-details">
+
+    <div class="detail-row">
+        <span>Project Name</span>
+        <strong>PhishGuard</strong>
+    </div>
+
+    <div class="detail-row">
+        <span>Project Type</span>
+        <strong>College Minor Project</strong>
+    </div>
+
+    <div class="detail-row">
+        <span>Developed By</span>
+        <strong>Shrut Jain & Yash Jaishwal</strong>
+    </div>
+
+    <div class="detail-row">
+        <span>University</span>
+        <strong>Medicaps University, Indore</strong>
+    </div>
+
+    <div class="detail-row">
+        <span>Project Supervisor</span>
+        <strong>Prof. Priyanka Singh</strong>
+    </div>
+
+</div>
+
+<!-- Disclaimer -->
+<div class="notice">
+    <strong>Disclaimer:</strong>
+    PhishGuard is an educational machine learning project.
+    Its predictions may be incorrect. A message classified as legitimate
+    or a URL classified as not flagged should not automatically be
+    considered safe.
+</div>
+
+{% endblock %}

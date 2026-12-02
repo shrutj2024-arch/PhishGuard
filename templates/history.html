@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block title %}Scan History | PhishGuard{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Scan History</h2>
+        <p>View your previous SMS, email and URL scan results.</p>
+    </div>
+
+    <span class="badge badge-safe">Scan Records</span>
+</div>
+
+<div class="card table-card">
+
+    <div class="section-heading">
+        <div>
+            <h3>All Scan Records</h3>
+            <p class="muted">Latest scans appear first.</p>
+        </div>
+
+        {% if scans %}
+        <form method="POST"
+              action="{{ url_for('delete_history') }}"
+              onsubmit="return confirm('Are you sure you want to clear all scan history? This cannot be undone.');">
+              
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">
+                Clear History
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if scans %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Scan Type</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Phishing Score</th>
+                    <th>Legitimate Score</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for scan in scans %}
+                <tr>
+                    <td>#{{ scan.id }}</td>
+
+                    <td>{{ scan.scan_type | upper }}</td>
+
+                    <td>
+                        {% if scan.result in ['SPAM', 'PHISHING', 'POTENTIALLY PHISHING'] %}
+                            <span class="badge badge-danger">
+                                {{ scan.result }}
+                            </span>
+                        {% else %}
+                            <span class="badge badge-safe">
+                                {{ scan.result }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if scan.confidence is not none %}
+                            {{ "%.2f"|format(scan.confidence) }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if scan.phishing_score is not none %}
+                            {{ "%.2f"|format(scan.phishing_score) }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if scan.legitimate_score is not none %}
+                            {{ "%.2f"|format(scan.legitimate_score) }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>{{ scan.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <div class="empty-icon">📂</div>
+        <h3>No Scan History Found</h3>
+        <p>Run your first security scan to create a history record.</p>
+
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+            Go to Dashboard
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

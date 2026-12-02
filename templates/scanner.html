@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ scan_type | upper }} Scanner | PhishGuard{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>
+            {% if scan_type == 'sms' %}
+                SMS Spam Scanner
+            {% elif scan_type == 'email' %}
+                Email Phishing Scanner
+            {% else %}
+                URL Security Scanner
+            {% endif %}
+        </h2>
+
+        <p>
+            {% if scan_type == 'sms' %}
+                Analyze text messages and identify possible spam.
+            {% elif scan_type == 'email' %}
+                Analyze email content and detect possible phishing.
+            {% else %}
+                Check website URLs for suspicious patterns.
+            {% endif %}
+        </p>
+    </div>
+
+    <span class="badge badge-safe">AI Scanner</span>
+</div>
+
+<div class="scanner-layout">
+
+    <div class="card scanner-card">
+
+        <div class="scanner-card-heading">
+            <h3>
+                {% if scan_type == 'sms' %}
+                    📱 Enter SMS Message
+                {% elif scan_type == 'email' %}
+                    ✉️ Enter Email Details
+                {% else %}
+                    🌐 Enter Website URL
+                {% endif %}
+            </h3>
+
+            <p class="muted">Enter the content you want to analyze.</p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('process_scan', scan_type=scan_type) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            {% if scan_type == 'sms' %}
+
+                <label for="message">SMS Message</label>
+
+                <textarea
+                    id="message"
+                    name="scan_input"
+                    class="form-control"
+                    rows="8"
+                    placeholder="Paste your SMS message here..."
+                    required>{{ input_text or '' }}</textarea>
+
+            {% elif scan_type == 'email' %}
+
+                <label for="sender_email">Sender Email Address</label>
+
+                <input
+                    type="email"
+                    id="sender_email"
+                    name="sender_email"
+                    class="form-control"
+                    maxlength="254"
+                    placeholder="example@gmail.com"
+                    value="{{ sender_email or '' }}"
+                    required>
+
+                <label for="email_subject">Email Subject (Optional)</label>
+
+                <input
+                    type="text"
+                    id="email_subject"
+                    name="email_subject"
+                    class="form-control"
+                    maxlength="300"
+                    placeholder="Enter email subject"
+                    value="{{ email_subject or '' }}">
+
+                <label for="email">Email Body / Content</label>
+
+                <textarea
+                    id="email"
+                    name="scan_input"
+                    class="form-control"
+                    rows="10"
+                    placeholder="Paste your email content here..."
+                    required>{{ input_text or '' }}</textarea>
+
+                <p class="muted">
+                    Sender address and email content will be evaluated separately.
+                </p>
+
+            {% else %}
+
+                <label for="url">Website URL</label>
+
+                <input
+                    type="url"
+                    id="url"
+                    name="scan_input"
+                    class="form-control"
+                    placeholder="https://example.com"
+                    value="{{ input_text or '' }}"
+                    required>
+
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary scan-button">
+                Analyze with AI →
+            </button>
+
+        </form>
+
+        <div class="notice">
+            <strong>Privacy Notice:</strong>
+            Scan history stores result information and scan metadata,
+            not the original message or email content.
+        </div>
+
+    </div>
+
+    {% if result %}
+
+    <div class="card result-card">
+
+        <h3>Scan Result</h3>
+
+        {% if result in ['SPAM', 'PHISHING', 'POTENTIALLY PHISHING'] %}
+
+            <div class="result-box result-danger">
+                <span class="result-symbol">⚠</span>
+                <h2>{{ result }}</h2>
+                <p>Suspicious content detected by the classifier.</p>
+            </div>
+
+        {% else %}
+
+            <div class="result-box result-safe">
+                <span class="result-symbol">✓</span>
+                <h2>{{ result }}</h2>
+                <p>No suspicious pattern was detected by the classifier.</p>
+            </div>
+
+        {% endif %}
+
+        {% if sender_email %}
+            <div class="result-detail">
+                <span>Sender Email</span>
+                <strong>{{ sender_email }}</strong>
+            </div>
+        {% endif %}
+
+        {% if sender_status %}
+            <div class="result-detail">
+                <span>Sender Format Check</span>
+                <strong>{{ sender_status }}</strong>
+            </div>
+        {% endif %}
+
+        {% if confidence is defined and confidence is not none %}
+            <div class="result-detail">
+                <span>AI Confidence</span>
+                <strong>{{ "%.2f"|format(confidence) }}%</strong>
+            </div>
+        {% endif %}
+
+        {% if phishing_score is defined and phishing_score is not none %}
+            <div class="result-detail">
+                <span>Phishing Score</span>
+                <strong>{{ "%.2f"|format(phishing_score) }}%</strong>
+            </div>
+        {% endif %}
+
+        {% if legitimate_score is defined and legitimate_score is not none %}
+            <div class="result-detail">
+                <span>Legitimate Score</span>
+                <strong>{{ "%.2f"|format(legitimate_score) }}%</strong>
+            </div>
+        {% endif %}
+
+        <p class="notice">
+            AI predictions are not guarantees. A valid sender email format
+            does not prove sender identity or email authenticity.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% if error %}
+    <div class="alert">
+        {{ error }}
+    </div>
+{% endif %}
+
+{% endblock %}

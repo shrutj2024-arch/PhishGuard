@@ -1,0 +1,172 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | PhishGuard{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Security Dashboard</h2>
+        <p>Monitor your SMS, email and URL security scans.</p>
+    </div>
+    <span class="badge badge-safe">System Active</span>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+
+    <div class="card stat-card">
+        <div class="stat-icon">📊</div>
+        <p>Total Scans</p>
+        <h2>{{ stats.total_scans }}</h2>
+        <span class="muted">All scan activities</span>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon">📱</div>
+        <p>SMS Scans</p>
+        <h2>{{ stats.sms_scans }}</h2>
+        <span class="muted">SMS messages checked</span>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon">✉️</div>
+        <p>Email Scans</p>
+        <h2>{{ stats.email_scans }}</h2>
+        <span class="muted">Emails checked</span>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon">🌐</div>
+        <p>URL Scans</p>
+        <h2>{{ stats.url_scans }}</h2>
+        <span class="muted">Website links checked</span>
+    </div>
+
+</div>
+
+<!-- Scan Results Overview -->
+<div class="section-heading">
+    <h3>Scan Overview</h3>
+    <p>Summary of detected and legitimate results.</p>
+</div>
+
+<div class="overview-grid">
+
+    <div class="card overview-card">
+        <span class="overview-label">Flagged Results</span>
+        <h2 class="text-danger">{{ stats.flagged_scans }}</h2>
+        <p class="muted">Spam or potentially phishing detections</p>
+    </div>
+
+    <div class="card overview-card">
+        <span class="overview-label">Legitimate Results</span>
+        <h2 class="text-success">{{ stats.legitimate_scans }}</h2>
+        <p class="muted">Results classified as legitimate</p>
+    </div>
+
+</div>
+
+<!-- Quick Scanner Access -->
+<div class="section-heading">
+    <h3>Quick Security Scan</h3>
+    <p>Select what you want to check.</p>
+</div>
+
+<div class="quick-scan-grid">
+
+    <a href="{{ url_for('scanner', scan_type='sms') }}"
+       class="card quick-scan-card">
+        <span class="quick-icon">📱</span>
+        <h3>SMS Scanner</h3>
+        <p>Check suspicious text messages for spam.</p>
+        <span class="quick-link">Open Scanner →</span>
+    </a>
+
+    <a href="{{ url_for('scanner', scan_type='email') }}"
+       class="card quick-scan-card">
+        <span class="quick-icon">✉️</span>
+        <h3>Email Scanner</h3>
+        <p>Analyze email content for phishing attempts.</p>
+        <span class="quick-link">Open Scanner →</span>
+    </a>
+
+    <a href="{{ url_for('scanner', scan_type='url') }}"
+       class="card quick-scan-card">
+        <span class="quick-icon">🌐</span>
+        <h3>URL Scanner</h3>
+        <p>Analyze website URLs for suspicious patterns.</p>
+        <span class="quick-link">Open Scanner →</span>
+    </a>
+
+</div>
+
+<!-- Recent Scan History -->
+<div class="section-heading">
+    <h3>Recent Scan Activity</h3>
+    <a href="{{ url_for('history') }}" class="quick-link">
+        View All →
+    </a>
+</div>
+
+<div class="card table-card">
+
+    {% if recent_scans %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Scan Type</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for scan in recent_scans %}
+                <tr>
+                    <td>{{ scan.scan_type | upper }}</td>
+
+                    <td>
+                        {% if scan.result in ['SPAM', 'PHISHING', 'POTENTIALLY PHISHING'] %}
+                            <span class="badge badge-danger">
+                                {{ scan.result }}
+                            </span>
+                        {% else %}
+                            <span class="badge badge-safe">
+                                {{ scan.result }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if scan.confidence is not none %}
+                            {{ "%.2f"|format(scan.confidence) }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>{{ scan.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>No Scan Activity Yet</h3>
+        <p>Your recent scans will appear here.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

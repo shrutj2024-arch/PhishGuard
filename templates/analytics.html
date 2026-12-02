@@ -1,0 +1,121 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analytics | PhishGuard{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Security Analytics</h2>
+        <p>Understand scan activity and classification results.</p>
+    </div>
+
+    <span class="badge badge-safe">Live Database Stats</span>
+</div>
+
+<!-- Overall Statistics -->
+<div class="stats-grid">
+
+    <div class="card stat-card">
+        <div class="stat-icon">📊</div>
+        <p>Total Scans</p>
+        <h2>{{ stats.total_scans }}</h2>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon">⚠️</div>
+        <p>Flagged Results</p>
+        <h2 class="text-danger">{{ stats.flagged_scans }}</h2>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon">✓</div>
+        <p>Legitimate Results</p>
+        <h2 class="text-success">{{ stats.legitimate_scans }}</h2>
+    </div>
+
+</div>
+
+<!-- Scan Type Analytics -->
+<div class="section-heading">
+    <h3>Scan Type Distribution</h3>
+    <p>Number of scans performed in each category.</p>
+</div>
+
+<div class="card analytics-card">
+
+    {% set total = stats.total_scans %}
+    {% set progress_max = total if total > 0 else 1 %}
+
+    <div class="analytics-item">
+        <div class="analytics-label">
+            <span>SMS Scans</span>
+            <strong>{{ stats.sms_scans }}</strong>
+        </div>
+
+        <progress class="analytics-progress"
+                  value="{{ stats.sms_scans }}"
+                  max="{{ progress_max }}"></progress>
+    </div>
+
+    <div class="analytics-item">
+        <div class="analytics-label">
+            <span>Email Scans</span>
+            <strong>{{ stats.email_scans }}</strong>
+        </div>
+
+        <progress class="analytics-progress"
+                  value="{{ stats.email_scans }}"
+                  max="{{ progress_max }}"></progress>
+    </div>
+
+    <div class="analytics-item">
+        <div class="analytics-label">
+            <span>URL Scans</span>
+            <strong>{{ stats.url_scans }}</strong>
+        </div>
+
+        <progress class="analytics-progress"
+                  value="{{ stats.url_scans }}"
+                  max="{{ progress_max }}"></progress>
+    </div>
+
+</div>
+
+<!-- Result Analytics -->
+<div class="section-heading">
+    <h3>Classification Overview</h3>
+    <p>Breakdown of recorded scan results.</p>
+</div>
+
+<div class="overview-grid">
+
+    <div class="card overview-card">
+        <span class="overview-label">Flagged Results</span>
+        <h2 class="text-danger">{{ stats.flagged_scans }}</h2>
+
+        <progress class="analytics-progress"
+                  value="{{ stats.flagged_scans }}"
+                  max="{{ progress_max }}"></progress>
+    </div>
+
+    <div class="card overview-card">
+        <span class="overview-label">Legitimate Results</span>
+        <h2 class="text-success">{{ stats.legitimate_scans }}</h2>
+
+        <progress class="analytics-progress"
+                  value="{{ stats.legitimate_scans }}"
+                  max="{{ progress_max }}"></progress>
+    </div>
+
+</div>
+
+<div class="notice">
+    <strong>Analytics Note:</strong>
+    These statistics represent saved scan records only.
+    They are not model accuracy measurements or proof of real-world
+    detection performance.
+</div>
+
+{% endblock %}

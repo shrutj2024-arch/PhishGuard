@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | AI Security Scanner</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 25px 20px;
+            text-align: center;
+            background: #111c30;
+            border-bottom: 1px solid #26344b;
+        }
+
+        header h1 {
+            color: #38d9a9;
+            margin: 0 0 10px;
+            font-size: 32px;
+        }
+
+        header p {
+            color: #aab7ca;
+            margin: 0;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .panel {
+            background: #131e32;
+            border: 1px solid #293850;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #f3f6fc;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            text-align: center;
+            text-decoration: none;
+            color: #dce6f5;
+            background: #202e45;
+            border: 1px solid #34445e;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .tab.active {
+            background: #087f65;
+            border-color: #38d9a9;
+            color: white;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 9px;
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 14px;
+            resize: vertical;
+            border: 1px solid #3b4c66;
+            border-radius: 8px;
+            background: #0b1425;
+            color: white;
+            font: inherit;
+        }
+
+        textarea:focus {
+            outline: 2px solid #38d9a9;
+            border-color: transparent;
+        }
+
+        button {
+            margin-top: 18px;
+            padding: 13px 22px;
+            width: 100%;
+            background: #10a37f;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0c8c6d;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #0b1425;
+            border: 1px solid #3b4c66;
+            overflow-wrap: anywhere;
+        }
+
+        .result h3 {
+            color: #38d9a9;
+            margin-top: 0;
+        }
+
+        .result p {
+            line-height: 1.6;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #451b25;
+            border: 1px solid #a33b4b;
+            color: #ffd5db;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            margin-top: 22px;
+            color: #aab7ca;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #8d9bb0;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        footer strong {
+            color: #38d9a9;
+        }
+
+        @media (max-width: 550px) {
+            header h1 {
+                font-size: 26px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>PhishGuard</h1>
+        <p>AI-Based Spam, Phishing and URL Detection System</p>
+    </header>
+
+    <main>
+        <section class="panel">
+            <h2>Security Scanner</h2>
+            <p>Choose what you want to scan.</p>
+
+            <div class="tabs">
+                <a class="tab {% if scan_type == 'sms' %}active{% endif %}"
+                   href="/?type=sms">SMS Scanner</a>
+
+                <a class="tab {% if scan_type == 'email' %}active{% endif %}"
+                   href="/?type=email">Email Scanner</a>
+
+                <a class="tab {% if scan_type == 'url' %}active{% endif %}"
+                   href="/?type=url">URL Scanner</a>
+            </div>
+
+            <form method="POST" action="/">
+                <input type="hidden" name="scan_type"
+                       value="{{ scan_type or 'sms' }}">
+
+                <label for="scan_input">
+                    {% if scan_type == 'url' %}
+                        Enter website URL
+                    {% elif scan_type == 'email' %}
+                        Enter email message
+                    {% else %}
+                        Enter SMS message
+                    {% endif %}
+                </label>
+
+                <textarea id="scan_input"
+                          name="scan_input"
+                          placeholder="{% if scan_type == 'url' %}Example: https://example.com{% elif scan_type == 'email' %}Paste the email text here...{% else %}Type or paste an SMS message here...{% endif %}"
+                          required>{{ input_text or '' }}</textarea>
+
+                <button type="submit">Scan Now</button>
+            </form>
+
+            {% if error %}
+                <div class="error">
+                    <strong>Error:</strong> {{ error }}
+                </div>
+            {% endif %}
+
+            {% if result %}
+                <div class="result">
+                    <h3>Result: {{ result }}</h3>
+
+                    {% if message %}
+                        <p>{{ message }}</p>
+                    {% endif %}
+
+                    {% if phishing_score is defined and phishing_score is not none %}
+                        <p>
+                            <strong>Model-estimated phishing score:</strong>
+                            {{ "%.2f"|format(phishing_score) }}%
+                        </p>
+                    {% endif %}
+
+                    {% if legitimate_score is defined and legitimate_score is not none %}
+                        <p>
+                            <strong>Model-estimated legitimate score:</strong>
+                            {{ "%.2f"|format(legitimate_score) }}%
+                        </p>
+                    {% endif %}
+
+                    {% if confidence is defined and confidence is not none %}
+                        <p>
+                            <strong>Model confidence:</strong>
+                            {{ "%.2f"|format(confidence) }}%
+                        </p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div class="notice">
+                <strong>Important:</strong> This is an educational machine-learning
+                project. Predictions may be incorrect. A “not flagged” result does
+                not guarantee safety. Avoid opening suspicious links or sharing
+                passwords, OTPs or other private information.
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <strong>PhishGuard</strong> — AI-Based Spam, Phishing and URL Detection System
+        <br>
+        Built with Python, Flask and machine learning.
+    </footer>
+</body>
+</html>
